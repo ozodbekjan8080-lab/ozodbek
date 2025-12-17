@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="uz">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Bozorlik — mobil va animatsiyalar bilan</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            --bg1: #f0f7ff;
+            --card: #ffffff;
+            --accent: #17a2b8;
+            --danger: #c0392b;
+            --muted: #777;
+            --radius: 12px;
+            --glass: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: linear-gradient(180deg, var(--bg1), #eef6f9);
+            padding: 18px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 18px;
+            align-items: start;
+        }
+
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: 0 8px 30px rgba(16, 40, 60, 0.08);
+        }
+
+        .side {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), var(--glass));
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(16, 40, 60, 0.06);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.2rem;
+            color: #0b3b47
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: #0b3b47
+        }
+
+        .field {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        label {
+            font-size: 0.95rem;
+            color: var(--muted)
+        }
+
+        input[type="text"],
+        input[type="search"] {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #e4eef2;
+            background: linear-gradient(#fff, #fafcff);
+            outline: none;
+            transition: box-shadow .18s ease, transform .12s ease, border-color .12s ease;
+            font-size: 0.95rem;
+        }
+
+        input:focus {
+            box-shadow: 0 6px 18px rgba(23, 162, 184, 0.12);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .ozod8 {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(90deg, var(--accent), #acbb05);
+            color: rgb(255, 255, 255);
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform .14s ease, box-shadow .14s ease;
+            width: 100%;
+        }
+
+        .ozod8:active {
+            transform: translateY(1px) scale(.995)
+        }
+
+        .ozod8:hover {
+            box-shadow: 0 10px 30px rgba(5, 162, 187, 0.16)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 0.9rem;
+            padding: 12px 10px;
+            color: #084a53;
+            background: linear-gradient(180deg, rgba(6, 90, 103, 0.03), transparent);
+        }
+
+        tbody tr {
+            background: linear-gradient(180deg, #ffffff, #fbfeff);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: table-row;
+            transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+            box-shadow: 0 2px 10px rgba(14, 40, 50, 0.04);
+        }
+
+        tbody td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(10, 30, 40, 0.03);
+            font-size: 0.95rem;
+            color: #113f43;
+            vertical-align: middle;
+        }
+
+        .fa-trash {
+            color: var(--danger);
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: none;
+            border: 0;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.08rem;
+            padding: 6px 8px;
+            border-radius: 8px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .row-enter {
+            animation: fadeInUp .32s cubic-bezier(.2, .9, .3, 1) both;
+        }
+
+        #deletedList {
+            display: block;
+            margin-top: 12px;
+        }
+
+        .deleted-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, rgba(240, 240, 240, 0.8), rgba(250, 250, 250, 0.6));
+            color: #666;
+            text-decoration: line-through;
+            font-style: italic;
+            margin-bottom: 8px;
+            transform-origin: right center;
+            transition: transform .25s ease, opacity .25s ease;
+        }
+
+        .deleted-item.removing {
+            transform: translateX(24px) scale(.98);
+            opacity: 0
+        }
+
+        .delete-deleted-btn {
+            background: transparent;
+            border: 0;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px
+        }
+
+        .delete-deleted-btn:hover {
+            background: rgba(255, 200, 200, 0.5)
+        }
+
+        @media (max-width:860px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding-bottom: 40px
+            }
+
+            .side {
+                order: 2
+            }
+
+            .card {
+                order: 1
+            }
+
+            .container>* {
+                width: 100%
+            }
+
+            table {
+                display: block
+            }
+
+            thead {
+                display: none
+            }
+
+            tbody tr {
+                display: block;
+                padding: 12px;
+                margin-bottom: 10px;
+                border-radius: 12px
+            }
+
+            tbody td {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px 0;
+                border-bottom: none
+            }
+
+            tbody td::before {
+                content: attr(data-label);
+                color: var(--muted);
+                font-size: 0.85rem;
+                margin-right: 10px;
+                flex: 0 0 48%;
+            }
+
+            tbody td>.cell-value {
+                flex: 1;
+                text-align: right;
+                color: #0b3b47;
+                font-weight: 600
+            }
+        }
+
+        tbody tr:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 40px rgba(8, 60, 70, 0.07)
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <main class="card">
+            <h1>Bozorlik Savati</h1>
+
+            <div style="overflow:auto;">
+                <table aria-live="polite">
+                    <thead>
+                        <tr>
+                            <th>Sabzavotlar</th>
+                            <th>Mevalar</th>
+                            <th>Ichimliklar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </div>
+        </main>
+
+        <aside class="side">
+            <h2>Qo'shish</h2>
+
+            <div class="field">
+                <label for="ozod1">Sabzavotlar</label>
+                <input id="ozod1" placeholder="Masalan: Kartoshka" />
+            </div>
+            <div class="field">
+                <label for="ozod3">Mevalar</label>
+                <input id="ozod3" placeholder="Masalan: Olma" />
+            </div>
+            <div class="field">
+                <label for="ozod4">Ichimliklar</label>
+                <input id="ozod4" placeholder="Masalan: Coca-Cola" />
+            </div>
+
+            <button id="addBtn" class="ozod8"><i class="fa fa-plus" aria-hidden="true"></i> Savatga</button>
+
+
+        
+
+            <div id="deletedList" style="margin-top:18px"></div>
+        </aside>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLDYF-PT2_LHi4ioWHo-nLqnROj4Pn_9o",
+            authDomain: "test-224e1.firebaseapp.com",
+            databaseURL: "https://test-224e1-default-rtdb.firebaseio.com",
+            projectId: "test-224e1",
+            storageBucket: "test-224e1.firebasestorage.app",
+            messagingSenderId: "296728417817",
+            appId: "1:296728417817:web:b302393e84d05fef5ebc88"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const usersRef = ref(db, 'user');
+
+
+        const addBtn = document.getElementById('addBtn');
+        const tbody = document.getElementById('rows');
+        const deletedListDiv = document.getElementById('deletedList');
+
+
+        const DELETED_STORAGE_KEY = 'bozorlik_deleted_v2';
+        let deletedItems = JSON.parse(localStorage.getItem(DELETED_STORAGE_KEY) || '[]');
+        updateDeletedList();
+
+
+        signInAnonymously(auth).catch(() => { rules });
+        onAuthStateChanged(auth, () => {
+
+        });
+
+        addBtn.addEventListener('click', async () => {
+            const family = document.getElementById('ozod1').value.trim();
+            const name = document.getElementById('ozod3').value.trim();
+            const drink = document.getElementById('ozod4').value.trim();
+            if (!family && !name && !drink) return;
+
+            try {
+                await push(usersRef, { Familya: family, name: name, Parol: drink });
+                document.getElementById('ozod1').value = '';
+                document.getElementById('ozod3').value = '';
+                document.getElementById('ozod4').value = '';
+                addBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.98)' }, { transform: 'scale(1)' }], { duration: 220 });
+            } catch (err) {
+                console.error('Push error:', err);
+                alert('Ma\'lumot qo\'shishda xatolik. Console-ni tekshiring.');
+            }
+        });
+
+
+        onValue(usersRef, (snapshot) => {
+            try {
+                if (!snapshot.exists()) {
+                    tbody.innerHTML = `<tr class="row-enter"><td colspan="3" class="empty">Bugun qanday bozorlik qilamiz ?</td></tr>`;
+                    return;
+                }
+                let html = '';
+                snapshot.forEach(child => {
+                    const data = child.val() || {};
+                    const key = child.key;
+
+                    html += `
+            <tr class="row-enter" data-key="${key}">
+              <td data-label="Sabzavotlar"><span class="cell-value">${escapeHtml(data.Familya || '')}</span></td>
+              <td data-label="Mevalar"><span class="cell-value">${escapeHtml(data.name || '')}</span></td>
+              <td data-label="Ichimliklar">
+                <span class="cell-value">${escapeHtml(data.Parol || '')}</span>
+                <button data-key="${key}" class="delete-btn" title="O'chirish"><i class="fa fa-trash" aria-hidden="true"></i></button>
+              </td>
+            </tr>
+          `;
+                });
+                tbody.innerHTML = html;
+                requestAnimationFrame(() => {
+                    document.querySelectorAll('.row-enter').forEach((r) => r.classList.remove('row-enter'));
+                });
+            } catch (err) {
+                console.error('Render error:', err);
+                tbody.innerHTML = `<tr><td colspan="3" class="empty">Ma'lumotlarni olishda xatolik. Console-ni tekshiring.</td></tr>`;
+            }
+        }, (err) => {
+            console.error('onValue error:', err);
+            tbody.innerHTML = `<tr><td colspan="3" class="empty">Ma'lumotlarni olishda ruxsat yo'q yoki tarmoq xatosi.</td></tr>`;
+        });
+
+
+        document.addEventListener('click', async (e) => {
+
+            const delBtn = e.target.closest('button.delete-btn');
+            if (delBtn) {
+                const key = delBtn.getAttribute('data-key');
+                if (!key) return;
+                const row = delBtn.closest('tr');
+                const tds = row.querySelectorAll('td');
+                const item = {
+                    Familya: tds[0]?.textContent.trim() || '',
+                    name: tds[1]?.textContent.trim() || '',
+                    Parol: tds[2]?.querySelector('.cell-value')?.textContent.trim() || ''
+                };
+                try {
+                    await remove(ref(db, `user/${key}`));
+
+                    deletedItems.unshift(item);
+                    saveDeleted();
+                    updateDeletedList(true);
+                } catch (err) {
+                    console.error('Remove error:', err);
+                    alert('O\'chirishda xatolik. Console-ni tekshiring.');
+                }
+            }
+
+
+            const delDeleted = e.target.closest('button.delete-deleted-btn');
+            if (delDeleted) {
+                const idx = parseInt(delDeleted.getAttribute('data-index'));
+                if (isNaN(idx)) return;
+
+                const el = delDeleted.closest('.deleted-item');
+                if (el) {
+                    el.classList.add('removing');
+
+                    setTimeout(() => {
+
+                        deletedItems.splice(idx, 1);
+                        saveDeleted();
+                        updateDeletedList();
+                    }, 260);
+                } else {
+                    deletedItems.splice(idx, 1);
+                    saveDeleted();
+                    updateDeletedList();
+                }
+            }
+        });
+
+        function saveDeleted() {
+            try { localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedItems)); } catch (e) { console.warn(e) }
+        }
+
+
+        function updateDeletedList(withEntrance = false) {
+            if (!deletedItems || deletedItems.length === 0) { deletedListDiv.innerHTML = ''; return; }
+            let html = `<h2 style="margin-top:0;margin-bottom:8px;font-size:1rem;color:#0b3b47">O'chirilganlar</h2>`;
+            deletedItems.forEach((item, idx) => {
+                html += `<div class="deleted-item" data-index="${idx}">
+          <div style="flex:1; padding-right:8px">${escapeHtml(item.Familya)} | ${escapeHtml(item.name)} | ${escapeHtml(item.Parol)}</div>
+          <button class="delete-deleted-btn" data-index="${idx}" title="O'chirish small"><i class="fa fa-trash" aria-hidden="true"></i></button>
+        </div>`;
+            });
+            deletedListDiv.innerHTML = html;
+
+            if (withEntrance) {
+                document.querySelectorAll('#deletedList .deleted-item').forEach((el, i) => {
+                    el.style.transform = 'translateX(28px)';
+                    el.style.opacity = '0';
+                    setTimeout(() => {
+                        el.style.transition = 'transform .28s cubic-bezier(.2,.9,.3,1), opacity .28s';
+                        el.style.transform = 'translateX(0)';
+                        el.style.opacity = '1';
+                    }, 30 + i * 40);
+                });
+            }
+
+            document.querySelectorAll('#deletedList .deleted-item').forEach((el, idx) => el.setAttribute('data-index', idx));
+        }
+
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+
+        ['ozod1', 'ozod3', 'ozod4'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { addBtn.click(); }
+            });
+        });
+
+
+        setTimeout(() => {
+            addBtn.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], { duration: 900, iterations: 1 });
+        }, 700);
+
+
+
+
+
+
+        // import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+            // const auth = getAuth(app);
+            const submitBtn = document.getElementById('saveBtn'); // yoki form tugmangiz
+
+            // dastlab tugmani o‘chirib qo‘ying
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Kuting...';
+
+            signInAnonymously(auth).catch((err) => {
+                console.warn('Anonymous sign-in failed:', err);
+            });
+
+            // autentifikatsiya holatini kuzatamiz
+            onAuthStateChanged(auth, (user) => {
+                console.log('Auth state:', user);
+                if (user) {
+                    // endi yozish ruxsatlari bo‘lsa form ishga tushishi mumkin
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Saqlash';
+                } else {
+                    // foydalanuvchi yo‘q bo‘lsa tugmani o‘chir
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Kuting...';
+                }
+            });
+
+    </script>
+</body>
+
+</html>
